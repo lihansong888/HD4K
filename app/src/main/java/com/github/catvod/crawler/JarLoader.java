@@ -107,6 +107,15 @@ public class JarLoader {
 
     private volatile boolean lastProtected = false;
 
+    private static String stackHead(Throwable e) {
+        StringBuilder sb = new StringBuilder();
+        StackTraceElement[] st = e.getStackTrace();
+        for (int i = 0; i < st.length && i < 4; i++) {
+            sb.append(st[i].getClassName()).append('.').append(st[i].getMethodName()).append(" < ");
+        }
+        return sb.toString();
+    }
+
     private boolean invokeInit(DexClassLoader loader, String jar) {
         boolean protectedJar = false;
         try {
@@ -240,10 +249,14 @@ public class JarLoader {
                     StringBuilder sb = new StringBuilder();
                     for (java.lang.reflect.Field f : ic.getDeclaredFields()) sb.append(f.getName()).append(':').append(f.getType().getSimpleName()).append(' ');
                     fields = sb.toString();
+                    StringBuilder ms = new StringBuilder(" 方法: ");
+                    for (java.lang.reflect.Method m : ic.getDeclaredMethods()) ms.append(m.getName()).append(' ');
+                    fields += ms;
                 } catch (Throwable ignored) {
                 }
                 final String why = key + " 加载失败：" + e.getClass().getSimpleName() + " " + e.getMessage()
-                        + "\n[保护类型jar=" + lastProtected + "] Init字段: " + fields;
+                        + "\n[保护类型jar=" + lastProtected + "] Init字段: " + fields
+                        + "\n调用栈: " + stackHead(e);
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
                         android.widget.Toast.makeText(App.getInstance(), why, android.widget.Toast.LENGTH_LONG).show());
                 return new SpiderNull();
