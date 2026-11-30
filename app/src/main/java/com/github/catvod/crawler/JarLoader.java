@@ -234,7 +234,15 @@ public class JarLoader {
                 if (loader == null) return new SpiderNull();
                 Spider spider = (Spider) loader.loadClass("com.github.catvod.spider." + className(api)).newInstance();
                 spider.siteKey = key;
-                spider.initApi(new SpiderApi());
+                try {
+                    spider.initApi(new SpiderApi());
+                } catch (Throwable apiError) {
+                    // 部分 JAR 的 initApi 会读取宿主里不存在的成员，这里不让它拖垮整个站点，继续初始化
+                    Log.i(TAG, "echo-getSpider initApi skipped key=" + spKey + ", msg=" + apiError);
+                    final String skip = key + " initApi已跳过：" + apiError.getClass().getSimpleName() + " " + apiError.getMessage();
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
+                            android.widget.Toast.makeText(App.getInstance(), skip, android.widget.Toast.LENGTH_LONG).show());
+                }
                 spider.init(App.getInstance(), ext);
                 spiders.put(spKey, spider);
                 Log.i(TAG, "echo-getSpider success key=" + spKey);
