@@ -105,11 +105,14 @@ public class JarLoader {
         }
     }
 
+    private volatile boolean lastProtected = false;
+
     private boolean invokeInit(DexClassLoader loader, String jar) {
         boolean protectedJar = false;
         try {
             Class<?> clz = loader.loadClass("com.github.catvod.spider.Init");
             protectedJar = protectedInitJar.check(jar);
+            lastProtected = protectedJar;
             if (protectedJar) {
                 Log.i(TAG, "echo-load initProtectedJar file=" + jar);
                 return protectedInitJar.init(clz);
@@ -231,7 +234,16 @@ public class JarLoader {
                 Log.i(TAG, "echo-getSpider error key=" + spKey + ", msg=" + e.getMessage());
                 e.printStackTrace();
                 // 诊断：把失败原因直接显示出来，方便定位站点无反应的问题
-                final String why = key + " 加载失败：" + e.getClass().getSimpleName() + " " + e.getMessage();
+                String fields = "";
+                try {
+                    Class<?> ic = loaders.get(jaKey).loadClass("com.github.catvod.spider.Init");
+                    StringBuilder sb = new StringBuilder();
+                    for (java.lang.reflect.Field f : ic.getDeclaredFields()) sb.append(f.getName()).append(':').append(f.getType().getSimpleName()).append(' ');
+                    fields = sb.toString();
+                } catch (Throwable ignored) {
+                }
+                final String why = key + " 加载失败：" + e.getClass().getSimpleName() + " " + e.getMessage()
+                        + "\n[保护类型jar=" + lastProtected + "] Init字段: " + fields;
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
                         android.widget.Toast.makeText(App.getInstance(), why, android.widget.Toast.LENGTH_LONG).show());
                 return new SpiderNull();
