@@ -20,7 +20,7 @@ class FusionDexClassLoader extends DexClassLoader {
     @Override
     protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
         if (!INIT.equals(name)) return super.loadClass(name, resolve);
-        synchronized (getClassLoadingLock(name)) {
+        synchronized (this) {
             Class<?> own = findLoadedClass(name);
             if (own == null && useOwnInit == null) {
                 try {
