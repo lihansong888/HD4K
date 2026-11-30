@@ -81,8 +81,15 @@ public final class DeviceAuthManager {
         return authorized;
     }
 
+    private static final String CAPTURE_TIP = "检测到网络代理或 VPN（抓包工具）正在运行。\n\n请先关闭它们，然后点击“重新检查”。";
+
     public void start(Callback callback) {
         this.callback = callback;
+        if (AntiCapture.detected(activity)) {
+            showGate(CAPTURE_TIP, MODE_NONE);
+            schedulePoll(POLL_GATE);
+            return;
+        }
         showMessage("正在连接授权服务器，请稍候……");
         showDialogIfNeeded();
         registerDevice();
@@ -233,6 +240,11 @@ public final class DeviceAuthManager {
 
     private void checkStatus() {
         if (finished) return;
+        if (AntiCapture.detected(activity)) {
+            revoke(CAPTURE_TIP, MODE_NONE);
+            schedulePoll(POLL_GATE);
+            return;
+        }
         if (requestInFlight) {
             schedulePoll(POLL_GATE);
             return;
