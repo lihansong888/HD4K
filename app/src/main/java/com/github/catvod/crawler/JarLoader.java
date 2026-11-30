@@ -230,6 +230,10 @@ public class JarLoader {
             } catch (Throwable e) {
                 Log.i(TAG, "echo-getSpider error key=" + spKey + ", msg=" + e.getMessage());
                 e.printStackTrace();
+                // 诊断：把失败原因直接显示出来，方便定位站点无反应的问题
+                final String why = key + " 加载失败：" + e.getClass().getSimpleName() + " " + e.getMessage();
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
+                        android.widget.Toast.makeText(App.getInstance(), why, android.widget.Toast.LENGTH_LONG).show());
                 return new SpiderNull();
             }
         }
