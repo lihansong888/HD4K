@@ -87,7 +87,7 @@ public class JarLoader {
         try {
             file.setReadOnly();
             String cachePath = jarDir().getAbsolutePath();
-            DexClassLoader loader = new DexClassLoader(file.getAbsolutePath(), cachePath, cachePath, App.getInstance().getClassLoader());
+            DexClassLoader loader = new FusionDexClassLoader(file.getAbsolutePath(), cachePath, cachePath, App.getInstance().getClassLoader());
             if (!invokeInit(loader, file.getAbsolutePath())) {
                 Log.i(TAG, "load error key=" + key + ", protected jar loader not bound");
                 return false;

@@ -217,6 +217,7 @@
 
 -keep class com.github.catvod.Proxy { *; }
 -keep class com.github.catvod.crawler.*{*;}
+-keep class com.github.catvod.spider.Init { *; }
 -keep class com.github.catvod.net.** { *; }
 -keepclassmembers class com.github.tvbox.osc.base.App {
     public android.app.Activity getCurrentActivity();
