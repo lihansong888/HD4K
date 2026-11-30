@@ -87,7 +87,7 @@ public class JarLoader {
         try {
             file.setReadOnly();
             String cachePath = jarDir().getAbsolutePath();
-            DexClassLoader loader = new FusionDexClassLoader(file.getAbsolutePath(), cachePath, cachePath, App.getInstance().getClassLoader());
+            DexClassLoader loader = new DexClassLoader(file.getAbsolutePath(), cachePath, cachePath, App.getInstance().getClassLoader());
             if (!invokeInit(loader, file.getAbsolutePath())) {
                 Log.i(TAG, "load error key=" + key + ", protected jar loader not bound");
                 return false;
@@ -105,23 +105,11 @@ public class JarLoader {
         }
     }
 
-    private volatile boolean lastProtected = false;
-
-    private static String stackHead(Throwable e) {
-        StringBuilder sb = new StringBuilder();
-        StackTraceElement[] st = e.getStackTrace();
-        for (int i = 0; i < st.length && i < 4; i++) {
-            sb.append(st[i].getClassName()).append('.').append(st[i].getMethodName()).append(" < ");
-        }
-        return sb.toString();
-    }
-
     private boolean invokeInit(DexClassLoader loader, String jar) {
         boolean protectedJar = false;
         try {
             Class<?> clz = loader.loadClass("com.github.catvod.spider.Init");
             protectedJar = protectedInitJar.check(jar);
-            lastProtected = protectedJar;
             if (protectedJar) {
                 Log.i(TAG, "echo-load initProtectedJar file=" + jar);
                 return protectedInitJar.init(clz);
@@ -239,9 +227,6 @@ public class JarLoader {
                 } catch (Throwable apiError) {
                     // 部分 JAR 的 initApi 会读取宿主里不存在的成员，这里不让它拖垮整个站点，继续初始化
                     Log.i(TAG, "echo-getSpider initApi skipped key=" + spKey + ", msg=" + apiError);
-                    final String skip = key + " initApi已跳过：" + apiError.getClass().getSimpleName() + " " + apiError.getMessage();
-                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
-                            android.widget.Toast.makeText(App.getInstance(), skip, android.widget.Toast.LENGTH_LONG).show());
                 }
                 spider.init(App.getInstance(), ext);
                 spiders.put(spKey, spider);
@@ -250,23 +235,6 @@ public class JarLoader {
             } catch (Throwable e) {
                 Log.i(TAG, "echo-getSpider error key=" + spKey + ", msg=" + e.getMessage());
                 e.printStackTrace();
-                // 诊断：把失败原因直接显示出来，方便定位站点无反应的问题
-                String fields = "";
-                try {
-                    Class<?> ic = loaders.get(jaKey).loadClass("com.github.catvod.spider.Init");
-                    StringBuilder sb = new StringBuilder();
-                    for (java.lang.reflect.Field f : ic.getDeclaredFields()) sb.append(f.getName()).append(':').append(f.getType().getSimpleName()).append(' ');
-                    fields = sb.toString();
-                    StringBuilder ms = new StringBuilder(" 方法: ");
-                    for (java.lang.reflect.Method m : ic.getDeclaredMethods()) ms.append(m.getName()).append(' ');
-                    fields += ms;
-                } catch (Throwable ignored) {
-                }
-                final String why = key + " 加载失败：" + e.getClass().getSimpleName() + " " + e.getMessage()
-                        + "\n[保护类型jar=" + lastProtected + "] Init字段: " + fields
-                        + "\n调用栈: " + stackHead(e);
-                new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
-                        android.widget.Toast.makeText(App.getInstance(), why, android.widget.Toast.LENGTH_LONG).show());
                 return new SpiderNull();
             }
         }
