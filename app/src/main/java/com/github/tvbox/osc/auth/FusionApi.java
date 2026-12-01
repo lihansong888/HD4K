@@ -33,6 +33,8 @@ public final class FusionApi {
         public String title = "";
         public String body = "";
         public String imageUrl = "";
+        public String btnText = "";    // 跳转按钮文字（空 = 不显示）
+        public String btnUrl = "";
         public String mode = "once";   // once 只弹一次 / open 每次打开 / daily 每天几次
         public int daily = 1;
     }
@@ -102,6 +104,8 @@ public final class FusionApi {
                 p.title = popup.optString("title", "");
                 p.body = popup.optString("body", "");
                 p.imageUrl = popup.optString("image_url", "");
+                p.btnText = popup.optString("btn_text", "");
+                p.btnUrl = popup.optString("btn_url", "");
                 p.mode = popup.optString("mode", "once");
                 p.daily = Math.max(1, popup.optInt("daily", 1));
                 i.popup = p;
