@@ -66,12 +66,6 @@ public class SubtitleViewModel extends ViewModel {
 
     private int pagesTotal = -1;
 
-    /** 临时诊断：把信息显示在屏幕上，方便查字幕搜索失败的原因。 */
-    private static void diag(final String msg) {
-        new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
-                android.widget.Toast.makeText(com.github.tvbox.osc.base.App.getInstance(), msg, android.widget.Toast.LENGTH_LONG).show());
-    }
-
     private void searchResultFromAssrt(String title, int page) {
         try {
             if (pagesTotal > 0 && page > pagesTotal) {
@@ -92,8 +86,6 @@ public class SubtitleViewModel extends ViewModel {
                                 String content = response.body();
                                 Document doc = Jsoup.parse(content);
                                 Elements items = doc.select(".resultcard .sublist_box_title a.introtitle");
-                                diag("字幕诊断 状态码=" + response.code() + " 长度=" + (content == null ? -1 : content.length())
-                                        + " 标题=" + doc.title() + " 原始结果=" + items.size() + " 搜索词=" + title);
                                 List<Subtitle> data = new ArrayList<>();
                                 for (Element item : items) {
                                     String subtitleTitle = item.attr("title");
@@ -126,7 +118,6 @@ public class SubtitleViewModel extends ViewModel {
                         @Override
                         public void onError(com.lzy.okgo.model.Response<String> response) {
                             super.onError(response);
-                            diag("字幕诊断 请求失败 状态码=" + response.code() + " 错误=" + response.getException());
                             setSearchListData(null, page <= 1, true);
                         }
                     });
