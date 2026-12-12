@@ -75,9 +75,27 @@ public final class NoticeDialog {
         scroll.addView(content);
 
         final FusionDialog d = new FusionDialog(activity).title(popup.title).content(scroll);
+        if (!popup.btnText.isEmpty() && !popup.btnUrl.isEmpty()) {
+            // 跳转按钮放在按钮行最左边，和"确定"同一行
+            android.widget.TextView jump = d.button(popup.btnText, false, v -> openUrl(activity, popup.btnUrl));
+            if (jump.getParent() instanceof LinearLayout) {
+                android.view.View spacer = new android.view.View(activity);
+                ((LinearLayout) jump.getParent()).addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
+            }
+        }
         d.button("确定", true, v -> d.dismiss());
         showing = d.getDialog();
         d.setOnDismissListener(x -> showing = null);
         d.show();
+    }
+
+    private static void openUrl(Activity activity, String url) {
+        try {
+            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(i);
+        } catch (Exception e) {
+            android.widget.Toast.makeText(activity, "无法打开链接", android.widget.Toast.LENGTH_LONG).show();
+        }
     }
 }
